@@ -218,6 +218,13 @@ pub fn collect_tags(conf: &StationConf) -> Vec<String> {
         }
     }
 
+    if let Some(bd) = &conf.bump_dir {
+        tags.push(bd.clone());
+    }
+    if let Some(cd) = &conf.commercial_dir {
+        tags.push(cd.clone());
+    }
+
     tags.sort();
     tags.dedup();
     tags
@@ -326,10 +333,10 @@ fn process_file(
         .unwrap_or("")
         .to_string();
     let realpath = realpath_if_symlinked(path);
-    let content_type = if !commercial_free && commercial_dir.as_deref() == Some(tag) {
-        "commercial"
-    } else if bump_dir.as_deref() == Some(tag) {
+    let content_type = if bump_dir.as_deref() == Some(tag) {
         "bump"
+    } else if !commercial_free && commercial_dir.as_deref() == Some(tag) {
+        "commercial"
     } else {
         "feature"
     };

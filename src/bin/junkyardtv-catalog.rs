@@ -81,6 +81,29 @@ fn main() {
         }
 
         let tags = collect_tags(conf);
+
+        // bump_dir is required: must be configured and its folder must exist
+        let bump_dir = match &conf.bump_dir {
+            Some(b) => b,
+            None => {
+                eprintln!(
+                    "error: station {}: bump_dir is required but not configured",
+                    conf.network_name
+                );
+                std::process::exit(1);
+            }
+        };
+        let bump_folder = catalog_root.join(&content_dir_basename).join(bump_dir);
+        if !bump_folder.exists() {
+            eprintln!(
+                "error: station {} bump_dir {}: folder not found: {}",
+                conf.network_name,
+                bump_dir,
+                bump_folder.display()
+            );
+            std::process::exit(1);
+        }
+
         let mut tags_missing = 0usize;
 
         for tag in &tags {
